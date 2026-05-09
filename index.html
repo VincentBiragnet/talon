@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Talon — HSR Achille</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --bg: #0f0f12;
+  --surface: #18181f;
+  --surface-2: #25252e;
+  --border: #2a2a33;
+  --text: #e8e8ec;
+  --dim: #8b8b95;
+  --accent: #5eb3ff;
+  --warm: #ffb15e;
+  --danger: #ff6b6b;
+  --success: #6bdba4;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  min-height: 100vh;
+  overscroll-behavior-y: contain;
+}
+header {
+  padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--bg); position: sticky; top: 0; z-index: 10;
+}
+h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 16px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 18px 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+main { padding: 16px 16px 240px; max-width: 720px; margin: 0 auto; }
+section { margin-bottom: 20px; }
+p { margin: 6px 0; }
+.muted { color: var(--dim); font-size: 14px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.exercise-card { cursor: pointer; transition: background 0.15s, border-color 0.15s; position: relative; }
+.exercise-card:active { background: var(--surface-2); }
+.exercise-card.current { border-color: var(--accent); background: rgba(94,179,255,0.05); }
+.exercise-card.current::after {
+  content: 'en cours';
+  position: absolute; top: 8px; right: 8px;
+  background: var(--accent); color: #0a1929;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+}
+.exercise-header { display: flex; gap: 12px; align-items: center; }
+.svg-thumb { width: 56px; height: 72px; flex-shrink: 0; color: var(--accent); }
+.svg-thumb svg { width: 100%; height: 100%; }
+.svg-illust { width: 100%; max-width: 220px; margin: 0 auto 14px; display: block; color: var(--accent); }
+.svg-illust svg { width: 100%; height: auto; }
+button, .btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: 500 15px/1 inherit;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.15s;
+}
+button:active { transform: scale(0.97); }
+button.primary { background: var(--accent); color: #0a1929; border-color: var(--accent); }
+button.warm { background: var(--warm); color: #2a1a08; border-color: var(--warm); }
+button.danger { background: var(--danger); color: #2a0a0a; border-color: var(--danger); }
+button.ghost { background: transparent; }
+input, select, textarea {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: 15px inherit;
+  width: 100%;
+}
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+textarea { min-height: 60px; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > * { flex: 1 1 100px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+details > summary {
+  cursor: pointer; padding: 6px 0; font-weight: 500;
+  list-style: none; user-select: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸ "; color: var(--dim); }
+details[open] > summary::before { content: "▾ "; }
+details + details { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; }
+.tempo-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 50;
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.4);
+}
+.tempo-display {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  gap: 8px; min-width: 0;
+}
+.tempo-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tempo-phase { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.tempo-phase.active { color: var(--accent); }
+.tempo-phase.rest { color: var(--warm); }
+.ex-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(94,179,255,0.14); color: var(--accent);
+  padding: 4px 10px 4px 4px; border-radius: 14px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; user-select: none;
+  white-space: nowrap; flex-shrink: 0;
+}
+.ex-tag .ex-letter {
+  background: var(--accent); color: #0a1929;
+  border-radius: 50%; width: 20px; height: 20px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.ex-tag.rest { background: rgba(255,177,94,0.14); color: var(--warm); }
+.ex-tag.rest .ex-letter { background: var(--warm); color: #2a1a08; }
+.tempo-rep { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tempo-progress {
+  height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden;
+  margin-bottom: 10px;
+}
+.tempo-progress > div { height: 100%; background: var(--accent); width: 0%; }
+.tempo-progress.rest > div { background: var(--warm); }
+.tempo-controls { display: flex; gap: 6px; }
+.tempo-controls button { flex: 1; padding: 11px 8px; font-size: 14px; }
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 100; animation: fadein 0.2s;
+}
+.modal.hidden { display: none; }
+.modal-content {
+  background: var(--surface); border-radius: 18px 18px 0 0;
+  width: 100%; max-width: 720px; max-height: 92vh;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto; position: relative;
+  animation: slideup 0.25s;
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideup { from { transform: translateY(40px); } to { transform: translateY(0); } }
+.modal .close {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 50%;
+  width: 36px; height: 36px; padding: 0; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal h2 { margin-top: 0; font-size: 18px; }
+.modal h4 { margin: 16px 0 6px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.flag { padding: 8px 12px; border-radius: 8px; background: rgba(255,107,107,0.1); border-left: 3px solid var(--danger); margin-bottom: 6px; font-size: 14px; }
+.note { padding: 8px 12px; border-radius: 8px; background: rgba(94,179,255,0.08); border-left: 3px solid var(--accent); margin: 8px 0; font-size: 14px; }
+.note-warm { background: rgba(255,177,94,0.08); border-left-color: var(--warm); }
+ul, ol { padding-left: 20px; margin: 6px 0; }
+li { margin-bottom: 3px; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.history-table th, .history-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--border); }
+.history-table th { color: var(--dim); font-weight: 500; }
+.center { text-align: center; }
+.hidden { display: none !important; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 12px; background: var(--surface-2); font-size: 12px; color: var(--dim); margin-right: 4px; }
+@media (min-width: 600px) {
+  main { padding: 24px 24px 200px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>HSR — Tendon d'Achille</h1>
+  <select id="week-select" aria-label="Semaine"></select>
+</header>
+
+<main>
+  <section class="card">
+    <h2 id="today-title">Séance — Semaine 1</h2>
+    <p class="muted" id="today-program">3 séries × 15 reps · 15 RM</p>
+    <p class="muted" id="today-notes"></p>
+    <p class="muted">Tempo <strong>3 — 1 — 3 — sol</strong> · <strong>2–3 min</strong> entre séries · <strong>5 min</strong> entre exercices</p>
+    <div id="today-flags"></div>
+  </section>
+
+  <section>
+    <h3>Préparation</h3>
+    <div class="card">
+      <p><strong>1.</strong> 5 min vélo léger ou marche rapide.</p>
+      <p><strong>2.</strong> Activation isométrique : monte sur la pointe (2 pieds), tiens 30–45 s, descends, repos 1 min. <strong>5×.</strong></p>
+      <div class="row">
+        <button onclick="startCountdown(45,'Iso 45s')">Iso 45 s</button>
+        <button onclick="startCountdown(30,'Iso 30s')">Iso 30 s</button>
+        <button onclick="startCountdown(60,'Repos')">Repos 1 min</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Exercices · ordre conseillé B → A → C</h3>
+    <p class="muted" style="margin-top: -4px;"><strong>N séries × R reps par exercice.</strong> Soléaire (B) en premier — quand tu es le plus frais. <strong>5 min entre exercices.</strong></p>
+    <div class="card exercise-card" data-ex="B" onclick="openModal('B')">
+      <div class="exercise-header">
+        <div class="svg-thumb" id="thumb-B"></div>
+        <div>
+          <strong>1. B — Mollet assis, genou fléchi</strong>
+          <div class="muted">Soléaire — crucial</div>
+        </div>
+      </div>
+    </div>
+    <div class="card exercise-card" data-ex="A" onclick="openModal('A')">
+      <div class="exercise-header">
+        <div class="svg-thumb" id="thumb-A"></div>
+        <div>
+          <strong>2. A — Mollet debout, jambes tendues</strong>
+          <div class="muted">Gastrocnémien</div>
+        </div>
+      </div>
+    </div>
+    <div class="card exercise-card" data-ex="C" id="card-C" onclick="openModal('C')">
+      <div class="exercise-header">
+        <div class="svg-thumb" id="thumb-C"></div>
+        <div>
+          <strong>3. C — Mollet unilatéral debout</strong>
+          <div class="muted" id="card-C-note">Progression — à partir de S5–S6</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Suivi de la séance</h3>
+    <div class="card">
+      <div class="grid-2">
+        <div class="field">
+          <label>Séance</label>
+          <select id="session-id"></select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="session-date">
+        </div>
+        <div class="field">
+          <label>Charge A (kg)</label>
+          <input type="number" inputmode="decimal" step="0.5" id="charge-A">
+        </div>
+        <div class="field">
+          <label>Charge B (kg)</label>
+          <input type="number" inputmode="decimal" step="0.5" id="charge-B">
+        </div>
+        <div class="field">
+          <label>Charge C (kg)</label>
+          <input type="number" inputmode="decimal" step="0.5" id="charge-C">
+        </div>
+        <div class="field">
+          <label>Douleur séance (0–10)</label>
+          <input type="number" min="0" max="10" id="pain-session">
+        </div>
+        <div class="field">
+          <label>Douleur lendemain</label>
+          <input type="number" min="0" max="10" id="pain-next">
+        </div>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="notes" placeholder="Ressenti, ajustements, asymétrie…"></textarea>
+      </div>
+      <div class="row">
+        <button class="primary" onclick="saveSession()">Enregistrer</button>
+        <button onclick="loadSession()">Recharger</button>
+      </div>
+      <p class="muted" id="save-status" style="margin-top: 8px; min-height: 20px;"></p>
+    </div>
+  </section>
+
+  <section>
+    <h3>Données</h3>
+    <div class="card">
+      <div class="row">
+        <button onclick="exportJSON()">Exporter JSON</button>
+        <button onclick="document.getElementById('import-file').click()">Importer JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+      </div>
+      <details style="margin-top: 12px;">
+        <summary>Historique</summary>
+        <div id="history-content"></div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h3>Règles & vigilance</h3>
+    <div class="card">
+      <details open>
+        <summary>Activité parallèle</summary>
+        <ul id="activity-rules">
+          <li><strong>Vélo</strong> : libre, autant que tu veux.</li>
+          <li><strong>Course</strong> : suspendue les 2 premières semaines, puis paliers de 5–10 min allure facile, sol souple, chaussures avec drop. +10 % max par semaine.</li>
+          <li><strong>HIIT avec sauts</strong> : suspendu jusqu'à S8.</li>
+          <li><strong>Marche barefoot</strong> : suspendue jusqu'à fin de protocole.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Monitoring de la douleur</summary>
+        <ul>
+          <li>Pendant la séance : <strong>≤ 5/10</strong> acceptable.</li>
+          <li>Au lever le lendemain : ne doit pas dépasser le niveau habituel.</li>
+          <li>Poussée à 24 h : réduire la charge de <strong>10 %</strong> à la séance suivante, sans interrompre le protocole.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Règle d'or</summary>
+        <p><strong>Ne pas interrompre pour douleur modérée.</strong> Le tendon a besoin de la charge pour se réorganiser. C'est l'erreur n°1.</p>
+      </details>
+      <details>
+        <summary>Réévaluation S6</summary>
+        <p>Si zéro progrès subjectif (douleur identique, aucun gain de force) : consultation médicale, envisager <strong>ondes de choc (ESWT)</strong> — combinables avec le HSR sans l'interrompre.</p>
+      </details>
+      <details>
+        <summary>🚩 Drapeaux rouges</summary>
+        <div class="flag">Douleur soudaine en pleine activité avec sensation de « claquement »</div>
+        <div class="flag">Difficulté à pousser sur la pointe</div>
+        <div class="flag">Prise récente de fluoroquinolones (Ciflox, Tavanic…) — risque de rupture</div>
+        <div class="flag">Gonflement important avec rougeur et chaleur</div>
+      </details>
+    </div>
+  </section>
+
+  <p class="muted center" style="margin-top: 24px; font-size: 12px;">
+    Beyer et al. 2015 · Adapté forme insertionnelle · Document informatif, ne remplace pas un avis médical.
+  </p>
+</main>
+
+<div class="tempo-bar">
+  <div class="tempo-display">
+    <div class="tempo-left">
+      <span class="ex-tag hidden" id="ex-tag" onclick="clearCurrentExercise()" title="Toucher pour effacer"></span>
+      <span class="tempo-phase" id="tempo-phase">Prêt</span>
+    </div>
+    <span class="tempo-rep" id="tempo-rep">—</span>
+  </div>
+  <div class="tempo-progress" id="tempo-progress-wrap"><div id="tempo-progress-bar"></div></div>
+  <div class="tempo-controls">
+    <button id="tempo-toggle" class="primary" onclick="toggleTempo()">▶ Tempo</button>
+    <button class="warm" onclick="startCountdown(120,'Inter-série')" title="Entre séries du même exercice">Série 2:00</button>
+    <button class="warm" onclick="startCountdown(180,'Inter-série')" title="Entre séries du même exercice">Série 3:00</button>
+    <button class="warm" onclick="startCountdown(300,'Inter-exercice')" title="Avant de passer à l'exercice suivant">Exo 5:00</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()" aria-label="Fermer">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============ SVG illustrations ============
+const SVG_A = `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="20" y1="260" x2="180" y2="260" stroke-width="2"/>
+  <circle cx="100" cy="40" r="14"/>
+  <line x1="100" y1="54" x2="100" y2="155"/>
+  <line x1="100" y1="68" x2="76" y2="148"/>
+  <line x1="100" y1="68" x2="124" y2="148"/>
+  <rect x="64" y="142" width="24" height="14" fill="currentColor" rx="2"/>
+  <rect x="112" y="142" width="24" height="14" fill="currentColor" rx="2"/>
+  <line x1="92" y1="155" x2="86" y2="240"/>
+  <line x1="108" y1="155" x2="114" y2="240"/>
+  <line x1="78" y1="240" x2="98" y2="260"/>
+  <line x1="122" y1="240" x2="102" y2="260"/>
+  <g stroke="#ffb15e">
+    <line x1="160" y1="220" x2="160" y2="160"/>
+    <polyline points="153,170 160,160 167,170"/>
+  </g>
+  <text x="166" y="195" fill="#ffb15e" stroke="none" font-size="12" font-family="sans-serif">3s</text>
+</svg>`;
+
+const SVG_B = `<svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="20" y1="220" x2="200" y2="220" stroke-width="2"/>
+  <rect x="50" y="135" width="90" height="14" fill="currentColor"/>
+  <line x1="60" y1="149" x2="60" y2="220"/>
+  <line x1="130" y1="149" x2="130" y2="220"/>
+  <circle cx="65" cy="80" r="12"/>
+  <line x1="65" y1="92" x2="80" y2="135"/>
+  <line x1="80" y1="135" x2="135" y2="135"/>
+  <line x1="135" y1="135" x2="138" y2="200"/>
+  <line x1="138" y1="200" x2="158" y2="220"/>
+  <line x1="138" y1="200" x2="125" y2="208"/>
+  <rect x="92" y="118" width="32" height="18" fill="currentColor" rx="3"/>
+  <line x1="75" y1="100" x2="100" y2="120"/>
+  <line x1="75" y1="100" x2="116" y2="120"/>
+  <g stroke="#ffb15e">
+    <line x1="175" y1="215" x2="175" y2="178"/>
+    <polyline points="169,186 175,178 181,186"/>
+  </g>
+  <text x="60" y="158" fill="#5eb3ff" stroke="none" font-size="11" font-family="sans-serif">90°</text>
+</svg>`;
+
+const SVG_C = `<svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="20" y1="260" x2="200" y2="260" stroke-width="2"/>
+  <line x1="40" y1="40" x2="40" y2="260" stroke-width="2"/>
+  <line x1="32" y1="60" x2="32" y2="240" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="120" cy="42" r="14"/>
+  <line x1="120" y1="56" x2="118" y2="155"/>
+  <line x1="120" y1="70" x2="56" y2="120"/>
+  <line x1="120" y1="70" x2="148" y2="160"/>
+  <rect x="138" y="156" width="22" height="12" fill="currentColor" rx="2"/>
+  <line x1="118" y1="155" x2="124" y2="240"/>
+  <line x1="116" y1="240" x2="138" y2="260"/>
+  <line x1="116" y1="155" x2="100" y2="200"/>
+  <line x1="100" y1="200" x2="92" y2="180"/>
+  <g stroke="#ffb15e">
+    <line x1="180" y1="240" x2="180" y2="180"/>
+    <polyline points="174,188 180,180 186,188"/>
+  </g>
+  <text x="186" y="215" fill="#ffb15e" stroke="none" font-size="12" font-family="sans-serif">3s</text>
+</svg>`;
+
+// ============ Data ============
+const exercises = {
+  A: {
+    title: "Exercice A — Mollet debout, jambes tendues",
+    sub: "Cible : gastrocnémien",
+    svg: SVG_A,
+    blocks: [
+      { title: "Matériel", text: "Barre olympique sur les épaules (squat rack), Smith machine, haltères lourds le long du corps, ou sac à dos très chargé pour démarrer." },
+      { title: "Position de départ", list: [
+        "Debout, pieds parallèles, écartés largeur du bassin",
+        "Plante des pieds entièrement en contact avec le sol",
+        "Jambes tendues sans verrouiller les genoux",
+        "Tronc gainé, regard à l'horizontale"
+      ]},
+      { title: "Exécution", list: [
+        "<strong>Concentrique (3 s)</strong> : monte sur la pointe en poussant à travers le gros et le 2ᵉ orteil (pas le bord externe). Le plus haut possible.",
+        "<strong>Pause haute (1 s)</strong> : contraction maximale du mollet.",
+        "<strong>Excentrique (3 s)</strong> : redescends contrôlé jusqu'à ce que le talon touche le sol — arrêt là. <em>Pas de descente en contrebas.</em>"
+      ]},
+      { title: "Vigilance", list: [
+        "Pas de balancement du tronc",
+        "Si une jambe compense l'autre, passer à la version unilatérale plus tôt",
+        "Douleur ≤ 5/10 pendant l'exercice ; doit revenir à la normale en 24 h"
+      ]}
+    ]
+  },
+  B: {
+    title: "Exercice B — Mollet assis, genou fléchi",
+    sub: "Cible : soléaire — crucial, ne jamais sauter",
+    svg: SVG_B,
+    blocks: [
+      { title: "Pourquoi c'est essentiel", text: "Le soléaire encaisse jusqu'à 6–8 fois le poids du corps à la course. Presque toujours sous-entraîné, c'est souvent ce qui plafonne la récupération du tendon." },
+      { title: "Matériel", text: "Machine « seated calf raise » (idéal), ou assis sur chaise solide avec barre olympique posée sur les cuisses bien rembourrée d'une serviette épaisse. Haltères sur les cuisses possibles au début." },
+      { title: "Position de départ", list: [
+        "Assis, <strong>genoux à 90°</strong>",
+        "Plante des pieds entièrement au sol",
+        "Charge sur la partie distale des cuisses (juste au-dessus des genoux)"
+      ]},
+      { title: "Exécution", text: "Même tempo (3 s — 1 s — 3 s — sol). Amplitude plus courte que l'exercice A : c'est normal, le soléaire travaille sur une course plus brève." },
+      { title: "Vigilance", list: [
+        "Bon coussinage sur les cuisses indispensable",
+        "Ne pas sauter cet exercice — c'est le facteur limitant le plus fréquent"
+      ]}
+    ]
+  },
+  C: {
+    title: "Exercice C — Mollet unilatéral debout",
+    sub: "Progression — à partir de S5–S6",
+    svg: SVG_C,
+    blocks: [
+      { title: "Quand l'introduire", text: "Quand la version bilatérale (A) est bien maîtrisée et indolore. Permet une charge relative plus lourde par jambe et corrige les asymétries (le côté blessé est presque toujours plus faible)." },
+      { title: "Exécution", text: "Identique à l'exercice A mais sur une jambe. Tempo 3 — 1 — 3 — sol." },
+      { title: "Position", list: [
+        "Tu peux te tenir à un mur <strong>uniquement pour l'équilibre</strong> — sans transférer de poids dans les bras",
+        "Charge tenue dans la main du côté de la jambe travaillée (haltère)"
+      ]},
+      { title: "Volume", text: "Remplace l'exercice A par sa version unilatérale, OU fais 2 séries bilatérales + 2 séries unilatérales par jambe." }
+    ]
+  }
+};
+
+const PROGRAM = [
+  { weeks: [1],            sets: 3, reps: 15, rm: "15 RM", note: "Adaptation. Charge ajustée pour que la 15ᵉ rep soit difficile mais propre." },
+  { weeks: [2,3],          sets: 3, reps: 12, rm: "12 RM", note: "Charge augmentée ; 12ᵉ rep proche de l'échec technique." },
+  { weeks: [4,5],          sets: 4, reps: 10, rm: "10 RM", note: "4ᵉ série ajoutée. Introduire l'exercice C en fin de S5 si A est confortable." },
+  { weeks: [6,7,8],        sets: 4, reps:  8, rm:  "8 RM", note: "Phase la plus dure. C peut remplacer ou compléter A." },
+  { weeks: [9,10,11,12],   sets: 4, reps:  6, rm:  "6 RM", note: "Charges maximales. Tendon en plein remodelage." }
+];
+
+function programForWeek(w) {
+  return PROGRAM.find(p => p.weeks.includes(w));
+}
+
+// ============ Audio ============
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function beep(freq = 880, duration = 120, volume = 0.35) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  osc.connect(gain); gain.connect(ctx.destination);
+  const t = ctx.currentTime;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration / 1000);
+  osc.start(t);
+  osc.stop(t + duration / 1000 + 0.02);
+}
+function vibrate(pattern) {
+  if (navigator.vibrate) try { navigator.vibrate(pattern); } catch(e) {}
+}
+
+// ============ Wake lock ============
+let wakeLock = null;
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {}
+}
+function releaseWakeLock() {
+  if (wakeLock) { wakeLock.release().catch(()=>{}); wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (tempoState.running || rest.running)) requestWakeLock();
+});
+
+// ============ Tempo metronome ============
+const PHASES = [
+  { name: 'Montée',    duration: 3000, freq:  784 },
+  { name: 'Tenir',     duration: 1000, freq: 1175 },
+  { name: 'Descente',  duration: 3000, freq:  587 },
+  { name: 'Sol',       duration:  700, freq:  392 }
+];
+const tempoState = { running: false, rep: 0, phaseIndex: 0, phaseStart: 0, raf: 0 };
+const $phase = () => document.getElementById('tempo-phase');
+const $rep   = () => document.getElementById('tempo-rep');
+const $prog  = () => document.getElementById('tempo-progress-bar');
+const $progWrap = () => document.getElementById('tempo-progress-wrap');
+const $toggle = () => document.getElementById('tempo-toggle');
+
+function toggleTempo() {
+  if (rest.running) stopRest();
+  if (tempoState.running) stopTempo();
+  else startTempo();
+}
+function startTempo() {
+  ensureAudio();
+  requestWakeLock();
+  tempoState.running = true;
+  tempoState.rep = 1;
+  tempoState.phaseIndex = 0;
+  tempoState.phaseStart = performance.now();
+  $toggle().textContent = '■ Stop';
+  $toggle().classList.remove('primary'); $toggle().classList.add('danger');
+  $progWrap().classList.remove('rest');
+  $phase().classList.add('active');
+  beep(PHASES[0].freq, 140);
+  vibrate(80);
+  tempoState.raf = requestAnimationFrame(tempoLoop);
+}
+function stopTempo() {
+  tempoState.running = false;
+  cancelAnimationFrame(tempoState.raf);
+  releaseWakeLock();
+  $toggle().textContent = '▶ Tempo';
+  $toggle().classList.add('primary'); $toggle().classList.remove('danger');
+  $phase().textContent = 'Prêt';
+  $phase().classList.remove('active', 'rest');
+  $rep().textContent = '—';
+  $prog().style.width = '0%';
+}
+function tempoLoop(t) {
+  if (!tempoState.running) return;
+  const phase = PHASES[tempoState.phaseIndex];
+  const elapsed = t - tempoState.phaseStart;
+  const progress = Math.min(elapsed / phase.duration, 1);
+  $phase().textContent = phase.name;
+  $rep().textContent = 'Rep ' + tempoState.rep;
+  $prog().style.width = (progress * 100) + '%';
+  if (elapsed >= phase.duration) {
+    tempoState.phaseIndex = (tempoState.phaseIndex + 1) % PHASES.length;
+    if (tempoState.phaseIndex === 0) tempoState.rep++;
+    tempoState.phaseStart = t;
+    const next = PHASES[tempoState.phaseIndex];
+    beep(next.freq, 120);
+    if (tempoState.phaseIndex === 0) vibrate([60, 40, 60]); // end of rep
+    else vibrate(50);
+  }
+  tempoState.raf = requestAnimationFrame(tempoLoop);
+}
+
+// ============ Rest countdown ============
+const rest = { running: false, interval: 0, label: '' };
+function startCountdown(seconds, label = 'Repos') {
+  if (tempoState.running) stopTempo();
+  if (rest.running) stopRest();
+  ensureAudio();
+  requestWakeLock();
+  rest.running = true;
+  rest.label = label;
+  let remaining = seconds;
+  const total = seconds;
+  $progWrap().classList.add('rest');
+  $phase().classList.remove('active'); $phase().classList.add('rest');
+  $toggle().textContent = '■ Stop';
+  $toggle().classList.remove('primary'); $toggle().classList.add('danger');
+  const update = () => {
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    $phase().textContent = label;
+    $rep().textContent = m + ':' + String(s).padStart(2, '0');
+    $prog().style.width = (((total - remaining) / total) * 100) + '%';
+  };
+  update();
+  rest.interval = setInterval(() => {
+    remaining--;
+    if (remaining <= 3 && remaining > 0) { beep(660, 80, 0.25); vibrate(40); }
+    if (remaining <= 0) {
+      beep(880, 280, 0.4);
+      setTimeout(() => beep(1175, 280, 0.4), 180);
+      vibrate([100, 60, 100]);
+      stopRest();
+      return;
+    }
+    update();
+  }, 1000);
+}
+function stopRest() {
+  rest.running = false;
+  clearInterval(rest.interval);
+  releaseWakeLock();
+  $progWrap().classList.remove('rest');
+  $phase().classList.remove('rest');
+  $phase().textContent = 'Prêt';
+  $rep().textContent = '—';
+  $prog().style.width = '0%';
+  $toggle().textContent = '▶ Tempo';
+  $toggle().classList.add('primary'); $toggle().classList.remove('danger');
+}
+
+// Override toggle when in rest mode
+const _origToggle = toggleTempo;
+window.toggleTempo = function() {
+  if (rest.running) { stopRest(); return; }
+  if (tempoState.running) stopTempo();
+  else startTempo();
+};
+
+// ============ Modal & current exercise ============
+const EX_SHORT = { A: 'Debout', B: 'Assis', C: 'Unilat.' };
+let currentExercise = null;
+
+function setCurrentExercise(id) {
+  if (!exercises[id]) return;
+  currentExercise = id;
+  document.querySelectorAll('.exercise-card').forEach(c =>
+    c.classList.toggle('current', c.dataset.ex === id)
+  );
+  const tag = document.getElementById('ex-tag');
+  tag.innerHTML = `<span class="ex-letter">${id}</span>${EX_SHORT[id]}`;
+  tag.classList.remove('hidden');
+}
+function clearCurrentExercise() {
+  currentExercise = null;
+  document.querySelectorAll('.exercise-card').forEach(c => c.classList.remove('current'));
+  const tag = document.getElementById('ex-tag');
+  tag.classList.add('hidden');
+  tag.innerHTML = '';
+}
+
+function openModal(id) {
+  const ex = exercises[id];
+  if (!ex) return;
+  setCurrentExercise(id);
+  let html = `<h2>${ex.title}</h2><p class="muted">${ex.sub}</p><div class="svg-illust">${ex.svg}</div>`;
+  for (const block of ex.blocks) {
+    html += `<h4>${block.title}</h4>`;
+    if (block.text) html += `<p>${block.text}</p>`;
+    if (block.list) html += `<ul>${block.list.map(li => `<li>${li}</li>`).join('')}</ul>`;
+  }
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+// ============ Week / session selectors ============
+const STORAGE_KEY = 'talon-hsr-v1';
+
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { version: 1, currentWeek: 1, sessions: {} }; }
+  catch(e) { return { version: 1, currentWeek: 1, sessions: {} }; }
+}
+function saveStore(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+
+function populateWeekSelect() {
+  const sel = document.getElementById('week-select');
+  for (let w = 1; w <= 12; w++) {
+    const opt = document.createElement('option');
+    opt.value = w; opt.textContent = 'S' + w;
+    sel.appendChild(opt);
+  }
+  const store = loadStore();
+  sel.value = store.currentWeek || 1;
+  sel.addEventListener('change', () => {
+    const s = loadStore();
+    s.currentWeek = parseInt(sel.value, 10);
+    saveStore(s);
+    renderWeek();
+    populateSessionSelect();
+    loadSession();
+  });
+}
+
+function populateSessionSelect() {
+  const w = parseInt(document.getElementById('week-select').value, 10);
+  const sel = document.getElementById('session-id');
+  sel.innerHTML = '';
+  for (let i = 1; i <= 3; i++) {
+    const opt = document.createElement('option');
+    opt.value = `S${w}-${i}`;
+    opt.textContent = `S${w} séance ${i}`;
+    sel.appendChild(opt);
+  }
+  sel.onchange = loadSession;
+}
+
+function renderWeek() {
+  const w = parseInt(document.getElementById('week-select').value, 10);
+  const p = programForWeek(w);
+  document.getElementById('today-title').textContent = `Séance — Semaine ${w}`;
+  document.getElementById('today-program').innerHTML =
+    `<strong>${p.sets} séries × ${p.reps} reps</strong> par exercice · ${p.rm}`;
+  document.getElementById('today-notes').textContent = p.note;
+
+  const flagsEl = document.getElementById('today-flags');
+  const flags = [];
+  if (w <= 2) flags.push({cls:'note-warm', text:'Course suspendue (S1–S2). Vélo libre.'});
+  if (w >= 3 && w <= 7) flags.push({cls:'', text:'Course progressive (paliers 5–10 min, sol souple, drop). HIIT avec sauts encore suspendu.'});
+  if (w === 6) flags.push({cls:'note-warm', text:'Réévaluation : si zéro progrès, consultation médicale + envisager ESWT.'});
+  if (w >= 8) flags.push({cls:'', text:'HIIT avec sauts à nouveau autorisé.'});
+  if (w === 12) flags.push({cls:'', text:'Fin de protocole 🎉 — réévaluer la suite avec un kiné.'});
+  flagsEl.innerHTML = flags.map(f => `<div class="note ${f.cls}">${f.text}</div>`).join('');
+
+  const cardC = document.getElementById('card-C');
+  const cardCnote = document.getElementById('card-C-note');
+  if (w >= 5) {
+    cardC.style.opacity = '1';
+    cardCnote.textContent = w === 5 ? 'Introduction en fin S5' : (w >= 6 ? 'À intégrer' : '');
+  } else {
+    cardC.style.opacity = '0.55';
+    cardCnote.textContent = `Pas encore — démarre S5–S6`;
+  }
+}
+
+// ============ Session save / load ============
+function currentSessionId() { return document.getElementById('session-id').value; }
+
+function saveSession() {
+  const id = currentSessionId();
+  const data = {
+    date: document.getElementById('session-date').value || null,
+    chargeA: numOrNull('charge-A'),
+    chargeB: numOrNull('charge-B'),
+    chargeC: numOrNull('charge-C'),
+    painSession: numOrNull('pain-session'),
+    painNext: numOrNull('pain-next'),
+    notes: document.getElementById('notes').value || ''
+  };
+  const store = loadStore();
+  store.sessions[id] = data;
+  saveStore(store);
+  flashStatus(`Enregistré (${id})`);
+  renderHistory();
+}
+function loadSession() {
+  const id = currentSessionId();
+  const store = loadStore();
+  const s = store.sessions[id] || {};
+  setVal('session-date', s.date || todayISO());
+  setVal('charge-A', s.chargeA);
+  setVal('charge-B', s.chargeB);
+  setVal('charge-C', s.chargeC);
+  setVal('pain-session', s.painSession);
+  setVal('pain-next', s.painNext);
+  setVal('notes', s.notes || '');
+}
+function numOrNull(id) {
+  const v = document.getElementById(id).value;
+  return v === '' ? null : parseFloat(v);
+}
+function setVal(id, v) {
+  document.getElementById(id).value = (v === null || v === undefined) ? '' : v;
+}
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function flashStatus(msg) {
+  const el = document.getElementById('save-status');
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2500);
+}
+
+// ============ Export / import ============
+function exportJSON() {
+  const store = loadStore();
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `talon-hsr-${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.sessions) throw new Error('Format invalide');
+      if (!confirm('Remplacer les données actuelles par celles du fichier ?')) return;
+      saveStore(data);
+      renderWeek(); populateSessionSelect(); loadSession(); renderHistory();
+      flashStatus('Importé.');
+    } catch (err) {
+      alert('Import impossible : ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// ============ History ============
+function renderHistory() {
+  const store = loadStore();
+  const ids = Object.keys(store.sessions).sort((a,b) => {
+    const [wa, sa] = a.slice(1).split('-').map(Number);
+    const [wb, sb] = b.slice(1).split('-').map(Number);
+    return wa - wb || sa - sb;
+  });
+  const el = document.getElementById('history-content');
+  if (ids.length === 0) { el.innerHTML = '<p class="muted">Aucune séance enregistrée.</p>'; return; }
+  let html = '<table class="history-table"><tr><th>Séance</th><th>Date</th><th>A</th><th>B</th><th>C</th><th>D.J</th><th>D.L</th></tr>';
+  for (const id of ids) {
+    const s = store.sessions[id];
+    html += `<tr><td>${id}</td><td>${s.date || ''}</td><td>${s.chargeA ?? ''}</td><td>${s.chargeB ?? ''}</td><td>${s.chargeC ?? ''}</td><td>${s.painSession ?? ''}</td><td>${s.painNext ?? ''}</td></tr>`;
+  }
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+// ============ Init ============
+function init() {
+  document.getElementById('thumb-A').innerHTML = SVG_A;
+  document.getElementById('thumb-B').innerHTML = SVG_B;
+  document.getElementById('thumb-C').innerHTML = SVG_C;
+  populateWeekSelect();
+  populateSessionSelect();
+  renderWeek();
+  loadSession();
+  renderHistory();
+
+  // Resume audio on first interaction (mobile autoplay policies)
+  document.addEventListener('click', ensureAudio, { once: true });
+  document.addEventListener('touchstart', ensureAudio, { once: true });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+init();
+</script>
+</body>
+</html>
