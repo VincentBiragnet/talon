@@ -1,4 +1,4 @@
-const CACHE = 'talon-v1';
+const CACHE = 'talon-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
